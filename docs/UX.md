@@ -82,7 +82,7 @@ Convención: **[toque]** = acción del usuario, *(sistema)* = respuesta de la ap
 ### F1 — Guardar desde un link
 
 **Variante A: Android, desde "Compartir" (Flor)**
-1. En TikTok, **[toca Compartir → Recetario]**.
+1. En TikTok, **[toca Compartir → Cucharita]**.
 2. *(sistema)* Se abre la app en Guardar → Link con el link ya cargado. Empieza a buscar título y miniatura (indicador "Buscando datos del link…"). Si en 3 s no responde, deja de esperar sin mostrar error.
 3. *(sistema)* El título se completa solo (o queda el texto compartido, o vacío con foco en el campo).
 4. **[toca Guardar]** (botón fijo abajo, al alcance del pulgar). Si el título está vacío, se usa "Receta de TikTok" + fecha y se avisa que se puede cambiar.
@@ -144,10 +144,10 @@ Total: **3 toques**, ~6–8 s.
 
 ### F6 — Exportar la copia de seguridad (Marta)
 1. **[toca ⚙️ Ajustes]**. Arriba de todo, la tarjeta **"Copia de seguridad"**: "Última copia: hace 45 días" (en ámbar si pasaron más de 30 días).
-2. **[toca "Descargar copia"]** → *(sistema)* genera `recetario-copia-2026-12-12.json` con todas las recetas e imágenes. En el celular se abre la hoja de compartir del sistema (si está disponible) para mandarla a Drive, WhatsApp o mail; si no, se descarga.
+2. **[toca "Descargar copia"]** → *(sistema)* genera `cucharita-copia-2026-12-12.json` con todas las recetas e imágenes. En el celular se abre la hoja de compartir del sistema (si está disponible) para mandarla a Drive, WhatsApp o mail; si no, se descarga.
 3. *(sistema)* Toast "Copia lista: 42 recetas, 18 fotos (12,3 MB)". Se guarda la fecha.
 4. **Importar:** **[toca "Restaurar desde un archivo"]** → elige el archivo → *(sistema)* valida, muestra resumen "Se agregarán 5 recetas nuevas y se actualizarán 2. No se borra nada." [Importar] [Cancelar] → toast con resultado.
-5. Archivo corrupto o de otra app: "Este archivo no es una copia de Recetario o está dañado. No se cambió nada."
+5. Archivo corrupto o de otra app: "Este archivo no es una copia de Cucharita o está dañado. No se cambió nada."
 
 **Recordatorio suave:** si hay ≥ 5 recetas y pasaron ≥ 30 días desde la última copia (o nunca se hizo), un banner chico y descartable arriba de la lista de Recetas: "Hace un tiempo que no hacés una copia. [Hacer copia] [✕]". Al descartarlo, no vuelve por 14 días.
 
@@ -171,7 +171,7 @@ Ancho de referencia: 360–390 px. `▓` = imagen, `[ ]` = botón, `( )` = chip,
 
 ```
 ┌────────────────────────────────────┐
-│ Recetario                          │
+│ Cucharita                          │
 │ ┌────────────────────────────────┐ │
 │ │ 🔍 Buscá por nombre, ingred... ✕│ │
 │ └────────────────────────────────┘ │
@@ -203,7 +203,7 @@ Tarjeta sin imagen: placeholder con ícono según fuente (▶ YouTube, ♪ TikTo
 
 ```
 ┌────────────────────────────────────┐
-│ Recetario                          │
+│ Cucharita                          │
 │ ┌────────────────────────────────┐ │
 │ │ ¡Hola! Acá guardás tus recetas.│ │
 │ │ 1. Tocá ➕ Guardar y pegá un    │ │
@@ -440,7 +440,7 @@ Sin barra inferior. Botón de tamaño de letra (A− / A+) en el encabezado. Toq
 │ ┌ Zona peligrosa ────────────────┐ │
 │ │ [ Borrar todas las recetas ]   │ │  ← pide escribir "BORRAR"
 │ └────────────────────────────────┘ │
-│ Recetario v1.0 · Privado: nada sale│
+│ Cucharita v1.0 · Privado: nada sale│
 │ de tu celular.                     │
 ├────────────────────────────────────┤
 │  📖 Recetas  │ (➕ Guardar) │ ⚙️ Ajustes│
@@ -497,7 +497,7 @@ Se recorrió cada flujo (F1–F7) contra cada heurística. Columna "Estado inici
 | 6 | **Reconocer antes que recordar** | Al agregar etiquetas había que acordarse cómo se habían escrito antes. | ❌ | Autocompletar con etiquetas existentes; chips de etiquetas frecuentes como filtros en Recetas; "Lleva: arroz basmati" explica por qué aparece un resultado. |
 | 7 | **Flexibilidad y eficiencia** | El usuario frecuente de Android tenía que abrir la app para guardar. | ⚠ | Web Share Target (2 toques desde TikTok); pegado de varias líneas de ingredientes a la vez; atajo "/" para buscar con teclado; ×½ en un toque; escalar por ingrediente para expertos. |
 | 8 | **Diseño estético y minimalista** | El formulario de Guardar mostraba los 12 campos de entrada. | ❌ | Solo Link + Título visibles; "Agregar más detalles (opcional)" desplegable. Barra inferior de 3 secciones. Bienvenida en una tarjeta, no un carrusel. |
-| 9 | **Ayudar a reconocer y recuperarse de errores** | Mensajes genéricos ("Error al importar"). | ❌ | Mensajes en lenguaje simple con salida: "Este archivo no es una copia de Recetario o está dañado. No se cambió nada."; "No encontramos un link en el portapapeles. Pegalo a mano."; almacenamiento lleno: "No hay más espacio. Hacé una copia y borrá fotos que no uses." |
+| 9 | **Ayudar a reconocer y recuperarse de errores** | Mensajes genéricos ("Error al importar"). | ❌ | Mensajes en lenguaje simple con salida: "Este archivo no es una copia de Cucharita o está dañado. No se cambió nada."; "No encontramos un link en el portapapeles. Pegalo a mano."; almacenamiento lleno: "No hay más espacio. Hacé una copia y borrá fotos que no uses." |
 | 10 | **Ayuda y documentación** | No había forma de saber cómo instalar ni cómo usar "Compartir". | ❌ | Ajustes → Ayuda (instalar en Android/iPhone, guardar desde redes, ver bienvenida). Receta de ejemplo para practicar. Ícono ⓘ en "1–2 huevos" con explicación. |
 
 ### Verificación posterior

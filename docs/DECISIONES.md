@@ -100,8 +100,8 @@ Si un pedido falla por CORS o red, se sigue en silencio. No se usa ningún proxy
 ### D-028 — Playwright usa el Chrome instalado en el entorno de desarrollo · ✅
 **Motivo:** el entorno donde trabajo no puede descargar los navegadores de Playwright (red restringida). La configuración acepta una ruta de navegador por variable de entorno; en GitHub Actions se instalan los navegadores oficiales con `npx playwright install`.
 
-### D-029 — Avisos de seguridad moderados en dependencias de compilación aceptados · 🧪
-**Motivo:** `npm audit` marca 4 avisos moderados en `workbox-build` (dependencia de `vite-plugin-pwa`) que solo corre al compilar, nunca en el celular del usuario. La "solución" de npm es bajar a una versión mayor anterior, que es peor. Revisar en la Fase 5.
+### D-029 — Avisos de seguridad en dependencias de compilación: resueltos con un `override` · ✅
+**Motivo:** `npm audit` marcaba 4 avisos moderados en `glob`/`minimatch` dentro de `workbox-build` (solo corre al compilar, nunca en el celular). La "solución" de npm era bajar `vite-plugin-pwa` a una versión mayor anterior. En la Fase 5 se fuerza `glob@15` solo para `workbox-build` (`overrides` en `package.json`): usa la misma función `globSync`, el build precachea los mismos 34 archivos y `npm audit` queda en 0.
 
 ---
 
@@ -145,6 +145,9 @@ Si un pedido falla por CORS o red, se sigue en silencio. No se usa ningún proxy
 
 ### D-042 — Los botones ×¼ ×½ ×2 ×3 se leen con su símbolo y en palabras · ✅
 **Motivo:** axe marcó que el nombre accesible ("la mitad") no contenía el texto visible ("×½"), lo que rompe el control por voz. El nombre ahora es "×½, la mitad".
+
+### D-043 — Publicación en GitHub Pages con GitHub Actions · ✅
+**Motivo:** gratis, sin servidor propio y con HTTPS (obligatorio para PWA). Cada cambio en `main` corre formato, lint, tipos, unitarias con cobertura y E2E en los 3 teléfonos; solo si todo pasa se publica. La dirección base se calcula del nombre del repositorio (`/<repo>/`, o `/` si es `<usuario>.github.io`), así renombrarlo no rompe nada. Verificado: la app funciona bajo `/cucharita/`, también sin internet.
 
 ---
 

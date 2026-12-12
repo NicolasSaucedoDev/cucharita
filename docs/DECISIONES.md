@@ -138,4 +138,4 @@ Si un pedido falla por CORS o red, se sigue en silencio. No se usa ningún proxy
 
 ## Decisiones pendientes para próximas fases
 
-- Confirmar qué oEmbed responden desde el navegador (D-014) (Fase 3).
+- Confirmar qué oEmbed responden desde el navegador (D-014): el entorno de desarrollo no tiene acceso a YouTube ni TikTok, se verifica con la app publicada (Fase 5). Si fallan, la app ya sigue sin error.

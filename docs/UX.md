@@ -1,4 +1,6 @@
-# UX — Recetario
+# UX — Cucharita
+
+> Nombre de trabajo en esta fase: "Recetario". El nombre final es **Cucharita** (D-021); los textos de pantalla usan el nombre final.
 
 Este documento define para quién diseñamos, cómo se mueve la persona por la app y qué tiene cada pantalla. Al final está la revisión con las 10 heurísticas de Nielsen y los cambios que salieron de ella (ya aplicados en los flujos y wireframes de arriba).
 

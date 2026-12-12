@@ -74,9 +74,38 @@ Si un pedido falla por CORS o red, se sigue en silencio. No se usa ningún proxy
 
 ---
 
+## Fase 2 — UI y sistema de diseño
+
+### D-021 — Nombre: "Cucharita" · ✅
+**Motivo:** corto (9 letras, entra bajo el ícono), cálido y argentino, y remite a medir y ajustar cantidades, la función que distingue a la app. Comparación de candidatos en `DISENO.md`.
+
+### D-022 — TypeScript 6.0 en lugar de 7.0 · ✅
+**Motivo:** la plantilla de Vite trae TypeScript 7, pero `typescript-eslint` (necesario para ESLint con TS) todavía soporta hasta 6.0. Se fija `~6.0.3` en modo estricto (más `noUncheckedIndexedAccess`). Revisar cuando `typescript-eslint` soporte 7.
+
+### D-023 — Fuente del sistema, sin fuente web · ✅
+**Motivo:** cero descarga (mejor Performance en Lighthouse), funciona offline desde la primera carga y se siente nativa en cada celular. Las fracciones Unicode se ven bien en todas.
+
+### D-024 — Íconos SVG propios en línea, sin librería · ✅
+**Motivo:** se usan ~30 íconos; una librería completa sumaría peso y otra dependencia. Los SVG en línea heredan el color del texto y funcionan en claro/oscuro.
+
+### D-025 — Hoja inferior con `<dialog>` nativo · ✅
+**Motivo:** trae gratis la captura del foco, Esc para cerrar, la capa superior y la devolución del foco. Menos código propio = menos errores de accesibilidad.
+
+### D-026 — Tema con clase `dark` y script previo al pintado · ✅
+**Motivo:** permite "Automático / Claro / Oscuro" (solo `prefers-color-scheme` no deja forzar uno) sin parpadeo blanco al abrir en modo oscuro.
+
+### D-027 — Tokens como variables CSS leídas por Tailwind (`@theme inline`) · ✅
+**Motivo:** un solo lugar para cambiar colores; claro y oscuro se cambian redefiniendo variables, sin duplicar clases `dark:` en cada componente.
+
+### D-028 — Playwright usa el Chrome instalado en el entorno de desarrollo · ✅
+**Motivo:** el entorno donde trabajo no puede descargar los navegadores de Playwright (red restringida). La configuración acepta una ruta de navegador por variable de entorno; en GitHub Actions se instalan los navegadores oficiales con `npx playwright install`.
+
+### D-029 — Avisos de seguridad moderados en dependencias de compilación aceptados · 🧪
+**Motivo:** `npm audit` marca 4 avisos moderados en `workbox-build` (dependencia de `vite-plugin-pwa`) que solo corre al compilar, nunca en el celular del usuario. La "solución" de npm es bajar a una versión mayor anterior, que es peor. Revisar en la Fase 5.
+
+---
+
 ## Decisiones pendientes para próximas fases
 
-- Nombre definitivo de la app e ícono (Fase 2).
-- Paleta, tipografía y tokens (Fase 2).
 - Reglas exactas de redondeo (D-006, D-007) con TDD (Fase 3).
 - Confirmar qué oEmbed responden desde el navegador (D-014) (Fase 3).

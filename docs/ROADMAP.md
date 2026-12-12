@@ -5,8 +5,8 @@
 | Fase | Entregables | Estado |
 |---|---|---|
 | 1. Producto y UX | `PRODUCTO.md`, `UX.md`, `DECISIONES.md`, `ROADMAP.md` | ✅ Terminada |
-| 2. UI y sistema de diseño | `DISENO.md`, tokens, componentes base, nombre e ícono | ⏳ Próxima |
-| 3. Desarrollo | Modelo de datos, lógica de dominio con TDD, pantallas | Pendiente |
+| 2. UI y sistema de diseño | `DISENO.md`, tokens, componentes base, nombre e ícono | ✅ Terminada |
+| 3. Desarrollo | Modelo de datos, lógica de dominio con TDD, pantallas | ⏳ Próxima |
 | 4. QA | Unitarias (> 90 % dominio, ≥ 50 casos de parser), E2E Playwright, capturas, Lighthouse, axe, casos borde, `QA.md` | Pendiente |
 | 5. Publicación | GitHub Actions, GitHub Pages, `README.md`, licencia MIT | Pendiente |
 

@@ -1,6 +1,6 @@
-# Producto — Recetario (nombre de trabajo)
+# Producto — Cucharita
 
-> El nombre definitivo se elige en la Fase 2 (ver `DECISIONES.md`). Hasta entonces usamos "Recetario".
+> Durante la Fase 1 el nombre de trabajo era "Recetario". En la Fase 2 se eligió **Cucharita** (ver D-021). Donde la Fase 1 dice "Recetario", léase Cucharita.
 
 ## 1. El problema
 

@@ -123,14 +123,14 @@ function EditForm({ recipe }: { recipe: Recipe }) {
   const [bulkText, setBulkText] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
-  const [skipBlock, setSkipBlock] = useState(false)
+  const skipBlock = useRef(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const galleryRef = useRef<HTMLInputElement>(null)
 
   const dirty = JSON.stringify(form) !== JSON.stringify(initial) || newPhotos.length > 0
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      dirty && !skipBlock && currentLocation.pathname !== nextLocation.pathname,
+      dirty && !skipBlock.current && currentLocation.pathname !== nextLocation.pathname,
   )
 
   const tagSuggestions = useMemo(
@@ -260,7 +260,7 @@ function EditForm({ recipe }: { recipe: Recipe }) {
         form.removedImageIds,
       )
       newPhotos.forEach((p) => URL.revokeObjectURL(p.url))
-      setSkipBlock(true)
+      skipBlock.current = true
       setTimeout(() => navigate(`/receta/${recipe.id}`, { replace: true }), 0)
       toast.show({ message: 'Cambios guardados' })
     } catch (e) {
@@ -274,7 +274,7 @@ function EditForm({ recipe }: { recipe: Recipe }) {
 
   async function remove() {
     const deleted = await deleteRecipe(recipe.id)
-    setSkipBlock(true)
+    skipBlock.current = true
     setTimeout(() => navigate('/', { replace: true }), 0)
     if (deleted)
       toast.show({

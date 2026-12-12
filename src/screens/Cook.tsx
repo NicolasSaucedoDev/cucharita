@@ -103,7 +103,7 @@ function CookView({ recipe }: { recipe: Recipe }) {
         <IconButton icon="x" label="Salir del modo cocina" onClick={() => navigate(-1)} />
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-lg font-bold">{recipe.title}</h1>
-          <p className="text-ink-muted flex items-center gap-2 text-sm">
+          <p className="text-ink-muted flex items-center gap-2 overflow-hidden text-sm whitespace-nowrap">
             {recipe.ingredients.some((i) => i.scalable) && (
               <span>
                 {servings.text} {servings.value === 1 ? 'porción' : 'porciones'}
@@ -114,7 +114,9 @@ function CookView({ recipe }: { recipe: Recipe }) {
                 className="inline-flex items-center gap-1"
                 title="La pantalla se mantiene prendida"
               >
-                <Icon name="sun" size={14} /> Pantalla fija
+                <Icon name="sun" size={14} />
+                <span className="sr-only">La pantalla se mantiene prendida</span>
+                <span aria-hidden>Fija</span>
               </span>
             )}
           </p>

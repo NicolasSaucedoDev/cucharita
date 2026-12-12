@@ -275,14 +275,17 @@ export default function Save() {
       let recipe
       let images: NewImage[] = []
       if (draft.tab === 'link') {
+        // If the user taps Guardar before the link lookup finished, wait for it (max 3 s).
+        let linkMeta: LinkMeta = meta.forUrl === normalizedUrl ? meta : {}
+        if (normalizedUrl && meta.forUrl !== normalizedUrl) {
+          linkMeta = await fetchLinkMeta(normalizedUrl)
+        }
         recipe = createRecipe({
           ...common,
-          title: draft.title,
+          title: draft.title.trim() || linkMeta.title,
           sourceKind: normalizedUrl ? detectSourceKind(normalizedUrl) : 'text',
           ...(normalizedUrl ? { sourceUrl: normalizedUrl } : {}),
-          ...(meta.forUrl === normalizedUrl && meta.thumbnailUrl
-            ? { remoteThumbnailUrl: meta.thumbnailUrl }
-            : {}),
+          ...(linkMeta.thumbnailUrl ? { remoteThumbnailUrl: linkMeta.thumbnailUrl } : {}),
           ingredients: parseIngredientLines(draft.ingredientsText),
         })
       } else if (draft.tab === 'text') {
@@ -342,7 +345,7 @@ export default function Save() {
 
   return (
     <main className="mx-auto flex max-w-lg flex-col pb-40">
-      <ScreenHeader title="Guardar receta">
+      <ScreenHeader title="Nueva receta">
         {isDirty ? (
           <Button variant="ghost" onClick={discard}>
             Descartar
@@ -438,7 +441,7 @@ export default function Save() {
                 icon="camera"
                 onClick={() => cameraRef.current?.click()}
               >
-                Sacar foto
+                Cámara
               </Button>
               <Button
                 size="lg"
@@ -583,7 +586,7 @@ export default function Save() {
               size={20}
               className="transition-transform group-open:rotate-90"
             />
-            Agregar más detalles <span className="text-ink-muted font-normal">(opcional)</span>
+            Más detalles <span className="text-ink-muted font-normal">(opcional)</span>
           </summary>
           <div id={detailsId} className="flex flex-col gap-4 px-4 pt-1 pb-4">
             <TextField

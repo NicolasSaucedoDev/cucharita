@@ -77,6 +77,7 @@ export function Icon({ name, size = 24, filled = false, label, ...rest }: IconPr
       aria-label={label}
       focusable="false"
       {...rest}
+      className={['shrink-0', rest.className].filter(Boolean).join(' ')}
     >
       <path d={PATHS[name]} />
     </svg>

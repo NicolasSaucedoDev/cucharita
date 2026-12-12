@@ -26,7 +26,9 @@ const STATUS_FILTERS: Array<{ value: RecipeStatus; label: string }> = [
 export default function Home() {
   const recipes = useRecipes()
   const [params, setParams] = useSearchParams()
-  const query = params.get('q') ?? ''
+  // The typed text lives in local state so fast typing never loses keystrokes while the
+  // router (which updates in a transition) catches up; the URL just mirrors it.
+  const [query, setQuery] = useState(() => params.get('q') ?? '')
   const status = (params.get('estado') as RecipeStatus | null) ?? null
   const tag = params.get('etiqueta')
   const deferredQuery = useDeferredValue(query)
@@ -63,12 +65,18 @@ export default function Home() {
   }, [])
 
   function update(next: Record<string, string | null>) {
-    const p = new URLSearchParams(params)
-    for (const [k, v] of Object.entries(next)) {
-      if (v) p.set(k, v)
-      else p.delete(k)
-    }
-    setParams(p, { replace: true })
+    if ('q' in next) setQuery(next.q ?? '')
+    setParams(
+      (prev) => {
+        const p = new URLSearchParams(prev)
+        for (const [k, v] of Object.entries(next)) {
+          if (v) p.set(k, v)
+          else p.delete(k)
+        }
+        return p
+      },
+      { replace: true },
+    )
   }
 
   const loading = recipes === undefined
@@ -94,7 +102,7 @@ export default function Home() {
             type="search"
             enterKeyHint="search"
             leadingIcon="search"
-            placeholder="Buscá por nombre o ingrediente"
+            placeholder="Nombre o ingrediente"
             value={query}
             onChange={(e) => update({ q: e.target.value })}
             autoComplete="off"
@@ -140,24 +148,26 @@ export default function Home() {
       <div className="flex flex-col gap-3 px-4">
         {showReminder && (
           <div
-            className="bg-warning-bg text-warning-ink flex items-center gap-2 rounded-lg py-1 pr-1 pl-3"
+            className="bg-warning-bg text-warning-ink flex flex-col rounded-lg py-1 pr-1 pl-3"
             role="note"
           >
-            <Icon name="alert" size={20} className="shrink-0" />
-            <p className="flex-1 py-2 text-sm">
-              Hace un tiempo que no hacés una copia de seguridad.
-            </p>
+            <div className="flex items-start gap-2">
+              <Icon name="alert" size={20} className="mt-2.5 shrink-0" />
+              <p className="flex-1 py-2 text-sm">
+                Hace un tiempo que no hacés una copia de seguridad.
+              </p>
+              <IconButton
+                icon="x"
+                label="Descartar recordatorio"
+                onClick={() => void setMeta('backupReminderDismissedAt', now())}
+              />
+            </div>
             <Link
               to="/ajustes"
-              className="min-h-11 content-center rounded-md px-2 text-sm font-bold underline"
+              className="-mt-2 mb-1 ml-7 min-h-11 content-center self-start rounded-md px-1 text-sm font-bold underline"
             >
-              Hacer copia
+              Hacer copia ahora
             </Link>
-            <IconButton
-              icon="x"
-              label="Descartar recordatorio"
-              onClick={() => void setMeta('backupReminderDismissedAt', now())}
-            />
           </div>
         )}
 
@@ -211,7 +221,7 @@ export default function Home() {
               {results.length === 1 ? '1 receta' : `${results.length} recetas`}
               {filtering && total !== results.length ? ` de ${total}` : ''}
             </p>
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col gap-3" aria-label="Recetas">
               {results.slice(0, limit).map((r) => (
                 <li key={r.recipe.id}>
                   <RecipeListItem result={r} />

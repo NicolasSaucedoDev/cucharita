@@ -37,11 +37,11 @@ const SOURCE_ICONS: Record<Recipe['sourceKind'], IconName> = {
   photo: 'camera',
 }
 
-const QUICK_FACTORS: Array<[number, string]> = [
-  [0.25, '×¼'],
-  [0.5, '×½'],
-  [2, '×2'],
-  [3, '×3'],
+const QUICK_FACTORS: Array<[number, string, string]> = [
+  [0.25, '×¼', 'un cuarto'],
+  [0.5, '×½', 'la mitad'],
+  [2, '×2', 'el doble'],
+  [3, '×3', 'el triple'],
 ]
 
 export default function Detail() {
@@ -265,12 +265,12 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
               role="group"
               aria-label="Escalar rápido"
             >
-              {QUICK_FACTORS.map(([f, label]) => (
+              {QUICK_FACTORS.map(([f, label, words]) => (
                 <FilterChip
                   key={f}
                   selected={Math.abs(factor - f) < 1e-9}
                   onClick={() => setFactor(Math.abs(factor - f) < 1e-9 ? 1 : f)}
-                  aria-label={`Multiplicar por ${formatDecimal(f, 2)}`}
+                  aria-label={`${label}, ${words}`}
                 >
                   {label}
                 </FilterChip>
@@ -487,7 +487,8 @@ function ScaleByIngredientSheet({
   if (ingredient && forId !== ingredient.id) {
     setForId(ingredient.id)
     setAmount('')
-    setUnit(ingredient.unit)
+    // People usually think in grams/ml ("tengo 300 g"), so start there.
+    setUnit(ingredient.unit === 'kg' ? 'g' : ingredient.unit === 'l' ? 'ml' : ingredient.unit)
   }
 
   const units = ingredient ? compatibleUnits(ingredient.unit) : []
@@ -549,6 +550,12 @@ function ScaleByIngredientSheet({
             ? `Vas a cocinar ×${formatDecimal(factor, 2)} (${preview.text} ${preview.value === 1 ? 'porción' : 'porciones'})`
             : ''}
         </p>
+        {factor && (factor > 20 || factor < 0.05) && (
+          <p className="text-warning-ink bg-warning-bg -mt-2 rounded-md p-2 text-sm" role="note">
+            ¡Ojo! Es mucho {factor > 20 ? 'más' : 'menos'} de lo que pide la receta. Revisá la
+            unidad.
+          </p>
+        )}
         <Button type="submit" size="lg" block disabled={!factor}>
           Aplicar
         </Button>

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { parseBackup } from '../domain/backup'
 import { createRecipe } from '../domain/recipe'
 import { buildBackup } from './backupIO'
@@ -166,5 +166,35 @@ describe('storage', () => {
 
   it('has a friendly storage-full error', () => {
     expect(new StorageFullError().message).toMatch(/No hay más espacio/)
+  })
+
+  it('turns a quota error while saving into StorageFullError and keeps data intact', async () => {
+    await addRecipe(createRecipe({ sourceKind: 'text', title: 'Antes' }))
+    const quota = Object.assign(new Error('quota'), { name: 'QuotaExceededError' })
+    const spy = vi.spyOn(db, 'transaction').mockRejectedValueOnce(quota)
+    await expect(
+      addRecipe(createRecipe({ sourceKind: 'text', title: 'Grande' }), [img(1)]),
+    ).rejects.toBeInstanceOf(StorageFullError)
+    spy.mockRestore()
+    const all = await listRecipes()
+    expect(all.map((r) => r.title)).toEqual(['Antes'])
+  })
+
+  it('recognizes a quota error wrapped by Dexie', async () => {
+    const inner = Object.assign(new Error('quota'), { name: 'QuotaExceededError' })
+    const wrapped = Object.assign(new Error('AbortError'), { name: 'AbortError', inner })
+    const spy = vi.spyOn(db, 'transaction').mockRejectedValueOnce(wrapped)
+    await expect(
+      saveRecipe(createRecipe({ sourceKind: 'text', title: 'X' })),
+    ).rejects.toBeInstanceOf(StorageFullError)
+    spy.mockRestore()
+  })
+
+  it('does not hide unrelated errors', async () => {
+    const spy = vi.spyOn(db, 'transaction').mockRejectedValueOnce(new TypeError('boom'))
+    await expect(
+      addRecipe(createRecipe({ sourceKind: 'text', title: 'X' })),
+    ).rejects.toBeInstanceOf(TypeError)
+    spy.mockRestore()
   })
 })

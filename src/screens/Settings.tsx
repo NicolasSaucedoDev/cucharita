@@ -151,7 +151,7 @@ export default function Settings() {
             Descargar copia
           </Button>
           <Button variant="secondary" icon="upload" onClick={() => fileRef.current?.click()}>
-            Restaurar desde un archivo
+            Restaurar una copia
           </Button>
           <input
             ref={fileRef}

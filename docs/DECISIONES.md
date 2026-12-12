@@ -134,6 +134,18 @@ Si un pedido falla por CORS o red, se sigue en silencio. No se usa ningún proxy
 ### D-038 — `404.html` igual a `index.html` en el build · ✅
 **Motivo:** GitHub Pages no sabe de rutas de una SPA; si alguien abre `/receta/123` sin el service worker, Pages sirve `404.html`, que es la app y resuelve la ruta.
 
+### D-039 — Pruebas E2E con Chromium emulando los tres teléfonos · ✅
+**Motivo:** Playwright no puede descargar WebKit en este entorno y en CI agrega minutos sin mucho valor extra; los tres proyectos (iPhone SE 320 px, iPhone 14 390 px, Pixel 7 412 px) usan Chromium con el tamaño de pantalla, densidad y toque de cada teléfono. Las diferencias propias de Safari (instalación desde "Compartir", sin Share Target) están cubiertas en el diseño y en la ayuda, y quedan para probar a mano en un iPhone real.
+
+### D-040 — El buscador guarda lo escrito en estado local y la URL lo copia · ✅
+**Motivo:** en QA, con 500 recetas y la CPU ocupada, escribir rápido perdía letras ("zpallo"): el valor salía de la URL, que el router actualiza en diferido. Ahora lo escrito se muestra al instante y la URL se actualiza atrás, así recargar o volver mantiene la búsqueda.
+
+### D-041 — Escalar por ingrediente sugiere la unidad chica (g, ml) · ✅
+**Motivo:** si la receta pide "1 kg" y la persona escribe "300", casi siempre quiso decir 300 g; arrancar en kg daba ×300. Además se avisa si el factor queda mayor a ×20 o menor a ×0,05.
+
+### D-042 — Los botones ×¼ ×½ ×2 ×3 se leen con su símbolo y en palabras · ✅
+**Motivo:** axe marcó que el nombre accesible ("la mitad") no contenía el texto visible ("×½"), lo que rompe el control por voz. El nombre ahora es "×½, la mitad".
+
 ---
 
 ## Decisiones pendientes para próximas fases

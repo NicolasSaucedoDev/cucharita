@@ -25,7 +25,7 @@ export function normalizeUrl(input: string): string | null {
 }
 
 export function detectSourceKind(url: string): SourceKind {
-  let host = ''
+  let host: string
   try {
     host = new URL(url).hostname.toLowerCase()
   } catch {

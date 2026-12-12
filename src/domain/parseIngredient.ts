@@ -9,8 +9,11 @@ import { matchUnitAtStart } from './units'
  * doubt, the text stays in `name`.
  */
 
-const LEADING_JUNK = /^[\s\-–—•*·▪◦●○►▸>✓✔✅☐☑️\p{Extended_Pictographic}️‍]+/u
-const TRAILING_JUNK = /[\s\p{Extended_Pictographic}️‍]+$/u
+const LEADING_JUNK = new RegExp(
+  '^[\\s\\-\u2013\u2014\u2022*\u00b7\u25aa\u25e6\u25cf\u25cb\u25ba\u25b8>\u2713\u2714\u2705\u2610\u2611\\p{Extended_Pictographic}\ufe0f\u200d]+',
+  'u',
+)
+const TRAILING_JUNK = new RegExp('[\\s\\p{Extended_Pictographic}\ufe0f\u200d]+$', 'u')
 
 const A_GUSTO_PREFIX = /^a\s+gusto\s*[:\-–]?\s*/i
 const A_GUSTO_SUFFIX = /[\s,:\-–]*(?:a\s+gusto|c\s*\/\s*n|c\.n\.?|cantidad\s+necesaria)\.?$/i
@@ -23,8 +26,8 @@ const SPOON_MODIFIER = /^(de\s+t[ée]|de\s+caf[ée]|de\s+postre)\b\s*/i
 
 export function cleanLine(raw: string): string {
   return raw
-    .replace(/[​‌⁠﻿]/g, '')
-    .replace(/[   \t]/g, ' ')
+    .replace(new RegExp('[\u200b\u200c\u2060\ufeff]', 'g'), '')
+    .replace(new RegExp('[\u00a0\u2007\u202f]', 'g'), ' ')
     .replace(LEADING_JUNK, '')
     .replace(TRAILING_JUNK, '')
     .replace(/\s+/g, ' ')

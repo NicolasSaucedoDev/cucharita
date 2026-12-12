@@ -105,7 +105,37 @@ Si un pedido falla por CORS o red, se sigue en silencio. No se usa ningún proxy
 
 ---
 
+## Fase 3 — Desarrollo
+
+### D-030 — Migraciones de IndexedDB: un bloque `version(n)` nuevo por cada cambio · ✅
+**Motivo:** Dexie aplica en orden cada versión pendiente al abrir la base. Nunca se edita una versión vieja; si hay que transformar datos se agrega `.upgrade()`. La plantilla está comentada en `src/data/db.ts`. La copia de seguridad tiene su propio `formatVersion` (D-012) para leer copias viejas.
+
+### D-031 — La escala vive en la URL (`?x=0.5`) · ✅
+**Motivo:** al recargar, volver atrás o entrar al modo cocina se mantiene la escala sin guardar nada en la receta (D-005). También permite que el botón "atrás" del sistema funcione como se espera.
+
+### D-032 — La lista muestra 40 recetas y un botón "Ver más" · ✅
+**Motivo:** la búsqueda sobre 500 recetas tarda menos de 5 ms (medido en pruebas), pero dibujar 500 tarjetas con foto en cada tecla no. Paginar mantiene la escritura fluida en celulares de gama media. La búsqueda usa `useDeferredValue` para no trabar el teclado.
+
+### D-033 — Unidades contables por debajo de 1 se muestran como fracción · ✅ (ajusta D-006)
+**Motivo:** "½ cebolla" o "¾ huevo" se entiende mejor que "1" con un aviso. Para resultados ≥ 1 no enteros se mantiene el rango ("1–2 huevos") con ⓘ. Sin escalar, la cantidad se muestra tal como se escribió ("1 ½ cebolla").
+
+### D-034 — Miniaturas remotas con respaldo · ✅
+**Motivo:** las miniaturas de TikTok vienen firmadas y vencen; si una imagen remota no carga, la tarjeta y el detalle muestran el marcador de color con el ícono de la fuente. Las de YouTube se guardan en caché del service worker para verlas sin internet.
+
+### D-035 — Pluralización simple del nombre al escalar · ✅
+**Motivo:** "1 huevo" ×2 debe decir "2 huevos" y no "2 huevo". Se flexiona solo la primera palabra con reglas básicas del español (huevo→huevos, limón→limones, nuez→nueces, ají→ajíes) y solo en ingredientes que se cuentan sin unidad.
+
+### D-036 — Redondeo final de g/ml · ✅ (detalla D-007)
+**Regla implementada:** menos de 10 → de a 0,5; de 10 a 250 → múltiplos de 5; de 250 a 1000 → múltiplos de 10; 1000 o más → kg/l con ¼ ½ ¾ si está a menos de 0,03, si no con un decimal. Ejemplos probados: 333 g → 330 g, 137 g → 135 g, 1200 g → 1,2 kg, 1500 g → 1 ½ kg.
+
+### D-037 — Router de datos de React Router (`createBrowserRouter`) · ✅
+**Motivo:** permite avisar "¿Descartar los cambios?" al salir de Editar con cambios sin guardar (`useBlocker`), que el router declarativo no soporta.
+
+### D-038 — `404.html` igual a `index.html` en el build · ✅
+**Motivo:** GitHub Pages no sabe de rutas de una SPA; si alguien abre `/receta/123` sin el service worker, Pages sirve `404.html`, que es la app y resuelve la ruta.
+
+---
+
 ## Decisiones pendientes para próximas fases
 
-- Reglas exactas de redondeo (D-006, D-007) con TDD (Fase 3).
 - Confirmar qué oEmbed responden desde el navegador (D-014) (Fase 3).

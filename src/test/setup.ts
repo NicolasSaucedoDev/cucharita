@@ -18,3 +18,7 @@ if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.sho
     this.dispatchEvent(new Event('close'))
   }
 }
+
+// Use Node's Blob so IndexedDB (fake-indexeddb + structuredClone) keeps blob contents.
+import { Blob as NodeBlob } from 'node:buffer'
+globalThis.Blob = NodeBlob as unknown as typeof Blob

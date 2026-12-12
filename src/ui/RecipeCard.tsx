@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import type { RecipeStatus, SourceKind } from '../domain/types'
 import { cx } from './cx'
@@ -28,6 +29,8 @@ const SOURCE_ICON: Record<SourceKind, IconName> = {
 }
 
 export function RecipeCard({ recipe }: { recipe: RecipeCardData }) {
+  const [broken, setBroken] = useState<string>()
+  const showImage = recipe.thumbnailUrl && broken !== recipe.thumbnailUrl
   const meta = [
     recipe.servings ? `${recipe.servings} porc.` : null,
     recipe.timeMinutes ? formatMinutes(recipe.timeMinutes) : null,
@@ -39,9 +42,11 @@ export function RecipeCard({ recipe }: { recipe: RecipeCardData }) {
       className="group bg-surface shadow-card hover:bg-surface-2 flex gap-3 rounded-lg p-2 transition-colors duration-150"
     >
       <div className="relative size-20 shrink-0 overflow-hidden rounded-md">
-        {recipe.thumbnailUrl ? (
+        {showImage ? (
           <img
             src={recipe.thumbnailUrl}
+            onError={() => setBroken(recipe.thumbnailUrl)}
+            referrerPolicy="no-referrer"
             alt=""
             loading="lazy"
             decoding="async"

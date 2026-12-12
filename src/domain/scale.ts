@@ -13,6 +13,8 @@ export interface PresentedIngredient {
   amount: string
   /** Ingredient name (possibly re-inflected: "huevo" → "huevos"). */
   name: string
+  /** What follows the amount in a sentence: "de harina", "huevos", "sal a gusto". No note. */
+  rest: string
   note?: string
   /** Full readable line: "1 ½ tazas de harina (tamizada)". */
   line: string
@@ -150,6 +152,11 @@ function joinLine(amount: string, unit: UnitId | null, name: string, note?: stri
   return line.trim()
 }
 
+function restOf(amount: string, unit: UnitId | null, name: string): string {
+  const line = joinLine(amount, unit, name)
+  return line.startsWith(amount) ? line.slice(amount.length).trim() : line
+}
+
 export function presentIngredient(ing: Ingredient, factor: number): PresentedIngredient {
   const canScale = ing.scalable && ing.quantity !== null && factor !== 1
   const note = ing.note || undefined
@@ -159,6 +166,7 @@ export function presentIngredient(ing: Ingredient, factor: number): PresentedIng
     return {
       amount,
       name: ing.name,
+      rest: restOf(amount, ing.unit, ing.name),
       ...(note ? { note } : {}),
       line: joinLine(amount, ing.unit, ing.name, note),
       scaled: false,
@@ -189,6 +197,7 @@ export function presentIngredient(ing: Ingredient, factor: number): PresentedIng
   return {
     amount,
     name,
+    rest: restOf(amount, a.unit, name),
     ...(note ? { note } : {}),
     line: joinLine(amount, a.unit, name, note),
     scaled: canScale,

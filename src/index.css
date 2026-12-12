@@ -156,6 +156,11 @@
     outline-offset: 2px;
     border-radius: 4px;
   }
+  /* We draw our own clear button in search fields. */
+  input[type='search']::-webkit-search-cancel-button,
+  input[type='search']::-webkit-search-decoration {
+    appearance: none;
+  }
   ::selection {
     background: var(--c-primary-soft);
     color: var(--c-on-primary-soft);

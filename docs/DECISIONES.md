@@ -1,0 +1,82 @@
+# Registro de decisiones
+
+Cada decisión importante, con su motivo. Formato: **D-número — título** · fase · estado.
+Estados: ✅ vigente · 🔁 reemplazada · 🧪 a validar en una fase posterior.
+
+---
+
+## Fase 1 — Producto y UX
+
+### D-001 — Barra inferior de 3 secciones: Recetas, Guardar, Ajustes · ✅
+**Motivo:** solo hay tres tareas de primer nivel. "Favoritas" es un filtro, no un lugar; el modo cocina se entra desde una receta. Tres destinos reducen el tiempo de decisión y dejan botones más anchos (mejor para el pulgar). Guardar va en el centro y destacado porque es la acción principal.
+
+### D-002 — Guardar solo pide link (o foto/texto) + título; el resto va en "Agregar más detalles" · ✅
+**Motivo:** principio de "menos de 10 segundos". Mostrar todos los campos de entrada intimida y alarga el guardado (heurística 8). Los detalles se completan después desde Editar.
+
+### D-003 — El título nunca queda vacío · ✅
+**Motivo:** prevención de errores sin agregar fricción. Orden de origen: título obtenido del link → texto compartido → primera línea del texto pegado → "Receta de {fuente} · {fecha}". Se avisa que se puede cambiar.
+
+### D-004 — Búsqueda en vivo, sin botón, insensible a tildes y mayúsculas · ✅
+**Motivo:** con hasta cientos de recetas, una búsqueda en memoria sobre texto normalizado (NFD sin diacríticos, minúsculas) es instantánea y no necesita índice externo. Orden: estado (favorita > la hice > por probar), luego relevancia (título > ingrediente > etiqueta), luego fecha. 🧪 Validar < 50 ms con 500 recetas en Fase 4.
+
+### D-005 — El escalado no modifica la receta guardada · ✅
+**Motivo:** el usuario explora ("¿y si hago el doble?") sin miedo a romper la receta original (heurística 3). La escala se conserva al pasar al modo cocina. Si quiere cambiar la base, lo hace en Editar.
+
+### D-006 — Unidades contables con resultado no entero se muestran como rango ("1–2 huevos") · ✅
+**Motivo:** pedido en el alcance. Regla: si el resultado está a menos de 0,15 de un entero, se redondea a ese entero; si no, rango piso–techo con ⓘ explicando el valor exacto. Para valores < 1, se muestra "1" con aviso (no tiene sentido "0–1 huevo"). 🧪 Ajustar umbral con pruebas reales.
+
+### D-007 — Redondeo práctico de g y ml · ✅
+**Motivo:** nadie pesa 333 g. Regla propuesta: < 10 → 1 decimal descartado a enteros o medios (ej. 7,5 g); 10–100 → múltiplos de 5; 100–1000 → múltiplos de 10 (o 25 si es más cercano a un número "redondo"); > 1000 → pasa a kg/l con fracción amigable o un decimal. Se define en detalle con TDD en la Fase 3.
+
+### D-008 — Tazas, cucharadas y cucharaditas usan fracciones amigables (¼ ⅓ ½ ⅔ ¾ y ⅛) · ✅
+**Motivo:** es como están marcados los medidores reales. Se aproxima a la fracción más cercana de esa lista; si el error relativo supera 10 %, se muestra el decimal con coma. No se convierte entre unidades (taza↔cda) en v1: queda en el roadmap.
+
+### D-009 — "A gusto", "pizca", "un chorrito" y similares no escalan · ✅
+**Motivo:** son cantidades no medibles. El parser las marca como `scalable: false`.
+
+### D-010 — Modo cocina: tocar toda la fila tacha · ✅
+**Motivo:** dedos sucios, precisión baja. Filas ≥ 56 px. Los tachados se recuerdan 6 horas para poder salir y volver.
+
+### D-011 — Wake Lock con aviso único si no está soportado · ✅
+**Motivo:** no todos los navegadores lo soportan (Safari lo soporta desde iOS 16.4 en PWA). Se avisa una sola vez para no molestar. Se vuelve a pedir el lock al volver a la pestaña (`visibilitychange`), porque el navegador lo libera.
+
+### D-012 — Copia de seguridad: un JSON con imágenes en base64, fusión por id + fecha de modificación · ✅
+**Motivo:** un solo archivo es fácil de entender y mandar por WhatsApp/Drive. Cada receta tiene un id único (UUID) estable; al importar: si el id no existe se agrega, si existe se queda la versión con `updatedAt` más nuevo. Nunca se borra nada al importar. Incluye `formatVersion` para migrar copias viejas.
+
+### D-013 — Recordatorio de copia: ≥ 5 recetas y ≥ 30 días sin copia; descartable por 14 días · ✅
+**Motivo:** "recordatorio suave". Con menos de 5 recetas el costo de perderlas es bajo y el banner sería ruido.
+
+### D-014 — Obtención de título y miniatura de links: mejor esfuerzo, con tope de 3 s · 🧪
+**Motivo:** principio de privacidad y de "nunca bloquear el guardado". Estrategia propuesta (se verifica en Fase 3):
+- **YouTube:** la miniatura se arma desde el id del video (`i.ytimg.com/vi/{id}/hqdefault.jpg`), sin pedir nada; el título vía oEmbed público.
+- **TikTok:** oEmbed público (`tiktok.com/oembed`).
+- **Instagram:** su oEmbed exige token de desarrollador → no se usa; título a mano.
+- **Web genérica:** el navegador no puede leer otras páginas por CORS sin un servidor intermediario; v1 usa el título que viene del "Compartir" o lo carga el usuario.
+Si un pedido falla por CORS o red, se sigue en silencio. No se usa ningún proxy de terceros para no filtrar los links del usuario a otra empresa.
+
+### D-015 — Web Share Target (Android) con método GET y fallback "Pegar link" para iPhone · ✅
+**Motivo:** iOS no soporta Web Share Target. GET alcanza para compartir links y textos (no fotos en v1) y no requiere manejar POST en el service worker. Muchas apps mandan el link dentro de `text` en lugar de `url`, así que se extrae el primer link de `url`, `text` o `title`.
+
+### D-016 — Borradores de Guardar en `sessionStorage` · ✅
+**Motivo:** si el usuario cambia de sección no pierde lo escrito (heurística 3), pero tampoco queda un borrador viejo para siempre.
+
+### D-017 — Receta de ejemplo con etiqueta "ejemplo" y bienvenida en una tarjeta · ✅
+**Motivo:** permite probar escalar y modo cocina sin cargar nada. Una tarjeta es menos invasiva que un carrusel de onboarding y se puede releer desde Ayuda.
+
+### D-018 — Fotos comprimidas a 1600 px de lado mayor, WebP (o JPEG si no hay soporte) calidad 0,8; miniatura de 400 px aparte · ✅
+**Motivo:** una foto de celular pesa 3–8 MB; comprimida queda en ~200–400 KB, legible para leer un cuaderno. La miniatura separada hace que la lista cargue rápido con cientos de recetas.
+
+### D-019 — Pedir almacenamiento persistente (`navigator.storage.persist()`) al guardar la primera receta · ✅
+**Motivo:** reduce el riesgo de que el navegador borre los datos cuando falta espacio. Se pide en un momento con contexto (después del primer guardado), no al abrir la app.
+
+### D-020 — Texto de la interfaz en voseo argentino; código y comentarios en inglés · ✅
+**Motivo:** pedido explícito del proyecto.
+
+---
+
+## Decisiones pendientes para próximas fases
+
+- Nombre definitivo de la app e ícono (Fase 2).
+- Paleta, tipografía y tokens (Fase 2).
+- Reglas exactas de redondeo (D-006, D-007) con TDD (Fase 3).
+- Confirmar qué oEmbed responden desde el navegador (D-014) (Fase 3).
